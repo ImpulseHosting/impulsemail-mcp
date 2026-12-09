@@ -166,3 +166,29 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
   assert.doesNotThrow(() => new McpApiClient({ apiKey: "k", baseUrl: "http://localhost:8080" }));
   assert.doesNotThrow(() => new McpApiClient({ apiKey: "k", baseUrl: "http://api.example.com", allowInsecureHttp: true }));
 });
+
+test("CLI starts stdio JSON-RPC server when invoked through a symlink (npx .bin)", async () => {
+  const { mkdtempSync, symlinkSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const { execFileSync } = await import("node:child_process");
+
+  const dir = mkdtempSync(join(tmpdir(), "imail-mcp-bin-"));
+  const linkPath = join(dir, "impulsemail-mcp");
+  const target = join(dirname(fileURLToPath(import.meta.url)), "server.mjs");
+  try {
+    symlinkSync(target, linkPath);
+    const out = execFileSync(process.execPath, [linkPath], {
+      input: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "tools/list", params: {} }) + "\n",
+      env: { ...process.env, IMPULSEMAIL_API_KEY: "imk_test_dummy" },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    const parsed = JSON.parse(out.trim());
+    assert.equal(parsed.id, 9);
+    assert.equal(parsed.result.tools.length, 26);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

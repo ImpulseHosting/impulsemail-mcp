@@ -6,10 +6,12 @@
  *   IMPULSEMAIL_API_KEY   - Full-scope (or send-scope) API key (required)
  *   IMPULSEMAIL_BASE_URL  - Optional API origin (default https://api.impulsemail.io)
  */
+import { realpathSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 
 export const DEFAULT_API_BASE_URL = "https://api.impulsemail.io";
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.0.1";
 
 function safePathSegment(val, label = "id") {
   const clean = String(val || "").trim();
@@ -618,7 +620,14 @@ export async function handleJsonRpcMessage(msg, client) {
   }
 }
 
-const isMain = import.meta.url === `file://${process.argv[1]}`;
+let isMain = false;
+if (process.argv[1]) {
+  try {
+    isMain = realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    isMain = import.meta.url === `file://${process.argv[1]}`;
+  }
+}
 if (isMain) {
   const client = new McpApiClient();
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
