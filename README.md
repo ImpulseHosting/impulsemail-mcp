@@ -21,16 +21,20 @@ Add to your MCP configuration (`claude_desktop_config.json`, `.cursor/mcp.json`,
 }
 ```
 
-## Available Tools (26)
+## Available Tools (30)
 
 | Category | Tools |
 | --- | --- |
 | **Domains & DNS** | `list_domains`, `get_domain`, `add_domain`, `update_domain`, `verify_domain`, `audit_domain`, `delete_domain` |
-| **Webhooks** | `list_webhooks`, `create_webhook`, `update_webhook`, `test_webhook`, `delete_webhook` |
-| **Sending & Scheduling** | `send_email` (supports `@sink.test` & templates), `get_message`, `resend_email`, `list_scheduled`, `cancel_scheduled` |
+| **Webhooks** | `list_webhooks`, `get_webhook`, `create_webhook`, `update_webhook`, `test_webhook`, `delete_webhook` |
+| **Tracking Settings** | `get_tracking_settings`, `update_tracking_settings` |
+| **Sending & Scheduling** | `send_email` (supports `@sink.test` & templates), `send_batch`, `get_message`, `resend_email`, `list_scheduled`, `cancel_scheduled` |
 | **Deliverability & Compliance** | `list_events`, `list_suppressions`, `add_suppression`, `remove_suppression`, `get_dmarc_reports` |
 | **Templates** | `list_templates`, `get_template`, `save_template`, `delete_template` |
 
-## Documentation
+## Documentation & Related Resources
 
-Full guide: [https://docs.impulsemail.io/developers/terraform-mcp](https://docs.impulsemail.io/developers/terraform-mcp)
+- **Full Terraform & MCP Guide:** [docs.impulsemail.io/developers/terraform-mcp](https://docs.impulsemail.io/developers/terraform-mcp)
+- **AI Agents, `SKILL.md` & OpenAPI 3.1:** [impulsemail.io/features/ai-agents-mcp](https://impulsemail.io/features/ai-agents-mcp) · [api.impulsemail.io/SKILL.md](https://api.impulsemail.io/SKILL.md)
+- **Free Deliverability Tools:** [Live DNS Grader](https://impulsemail.io/tools/dns-check) · [BIMI SVG Tiny PS Converter](https://impulsemail.io/tools/bimi-converter) · [DMARC XML Viewer](https://impulsemail.io/tools/dmarc-viewer) · [SMTP Error Decoder](https://impulsemail.io/tools/smtp-codes)
+- **Compare ImpulseMail vs. Postmark, SendGrid, Resend & Mailgun:** [impulsemail.io/compare](https://impulsemail.io/compare)
