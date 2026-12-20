@@ -38,3 +38,9 @@ Add to your MCP configuration (`claude_desktop_config.json`, `.cursor/mcp.json`,
 - **AI Agents, `SKILL.md` & OpenAPI 3.1:** [impulsemail.io/features/ai-agents-mcp](https://impulsemail.io/features/ai-agents-mcp) · [api.impulsemail.io/SKILL.md](https://api.impulsemail.io/SKILL.md)
 - **Free Deliverability Tools:** [Live DNS Grader](https://impulsemail.io/tools/dns-check) · [BIMI SVG Tiny PS Converter](https://impulsemail.io/tools/bimi-converter) · [DMARC XML Viewer](https://impulsemail.io/tools/dmarc-viewer) · [SMTP Error Decoder](https://impulsemail.io/tools/smtp-codes)
 - **Compare ImpulseMail vs. Postmark, SendGrid, Resend & Mailgun:** [impulsemail.io/compare](https://impulsemail.io/compare)
+
+## Glama MCP Server Listing
+
+[![ImpulseHosting/impulsemail-mcp MCP server](https://glama.ai/mcp/servers/ImpulseHosting/impulsemail-mcp/badges/score.svg)](https://glama.ai/mcp/servers/ImpulseHosting/impulsemail-mcp)
+
+View the [impulsemail-mcp listing on Glama](https://glama.ai/mcp/servers/ImpulseHosting/impulsemail-mcp) to browse the server's tools, inspect its quality score, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
