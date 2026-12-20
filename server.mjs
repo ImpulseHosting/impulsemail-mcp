@@ -11,7 +11,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_API_BASE_URL = "https://api.impulsemail.io";
-export const SERVER_VERSION = "1.1.0";
+export const SERVER_VERSION = "1.1.1";
 
 function safePathSegment(val, label = "id") {
   const clean = String(val || "").trim();
