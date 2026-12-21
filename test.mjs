@@ -424,3 +424,15 @@ test("CLI starts stdio JSON-RPC server when invoked through a symlink (npx .bin)
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("server.json satisfies Official MCP Registry constraints", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const dir = dirname(fileURLToPath(import.meta.url));
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const srv = JSON.parse(readFileSync(join(dir, "server.json"), "utf8"));
+  assert.equal(srv.version, pkg.version);
+  assert.equal(srv.packages[0].version, pkg.version);
+  assert.ok(srv.description.length > 0 && srv.description.length <= 100, `server.json description must be <= 100 chars (got ${srv.description.length})`);
+});
