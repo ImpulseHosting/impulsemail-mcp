@@ -1,8 +1,8 @@
 {
   "name": "@impulsemail/mcp",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "mcpName": "io.github.ImpulseHosting/impulsemail-mcp",
-  "description": "Official zero-dependency Model Context Protocol (MCP) server for ImpulseMail — connect Claude Code, Cursor, Codex, Antigravity, and Windsurf to live domains, DNS audits, webhooks, templates, suppressions, delivery events, DMARC reports, and email sending.",
+  "description": "Official zero-dependency Model Context Protocol (MCP) server for ImpulseMail (37 tools) — connect Claude Code, Cursor, Codex, Antigravity, and Windsurf to live domains, DNS audits, webhooks & delivery replay, reports, credentials, inbound routes, team members, templates, suppressions, delivery events, DMARC reports, and email sending.",
   "type": "module",
   "main": "./server.mjs",
   "bin": {

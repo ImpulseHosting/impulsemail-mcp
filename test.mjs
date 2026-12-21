@@ -25,10 +25,11 @@ function makeMockClient(handler) {
   return { client, calls };
 }
 
-test("initialize, ping, notifications silence, and tools/list expose all 30 ImpulseMail MCP tools", async () => {
+test("initialize, ping, notifications silence, and tools/list expose all 37 ImpulseMail MCP tools", async () => {
   const { client } = makeMockClient(() => ({ body: {} }));
   const init = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
   assert.equal(init.result.serverInfo.name, "impulsemail-mcp");
+  assert.equal(init.result.serverInfo.version, "1.2.0");
   assert.equal(init.result.protocolVersion, "2024-11-05");
 
   const ping = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 99, method: "ping" }, client);
@@ -43,8 +44,8 @@ test("initialize, ping, notifications silence, and tools/list expose all 30 Impu
   assert.equal(await handleJsonRpcMessage({ jsonrpc: "2.0", method: "notifications/unknown_event" }, client), null);
 
   const list = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
-  assert.equal(list.result.tools.length, 30);
-  assert.equal(MCP_TOOLS.length, 30);
+  assert.equal(list.result.tools.length, 37);
+  assert.equal(MCP_TOOLS.length, 37);
 });
 
 test("domain, webhook, template, suppression, and send tools map to exact /v1 routes", async () => {
@@ -75,6 +76,13 @@ test("domain, webhook, template, suppression, and send tools map to exact /v1 ro
         idempotency_key: "batch-1",
       },
     ],
+    ["list_webhook_deliveries", { webhook_id: 9, limit: 40 }],
+    ["replay_webhook_delivery", { delivery_id: 91 }],
+    ["get_reports_summary", { days: 14, domain: "acme.example" }],
+    ["get_reports_charts", { days: 7, domain: "acme.example", tag: "campaign:promo" }],
+    ["list_credentials", {}],
+    ["list_inbound_routes", {}],
+    ["list_team_members", {}],
   ];
 
   for (let i = 0; i < invocations.length; i++) {
@@ -113,6 +121,20 @@ test("domain, webhook, template, suppression, and send tools map to exact /v1 ro
   assert.equal(calls[14].headers["Idempotency-Key"], "batch-1");
   assert.equal(calls[14].body.messages.length, 2);
   assert.equal(calls[14].body.messages[0].idempotency_key, "m-1");
+  assert.equal(calls[15].method, "GET");
+  assert.equal(calls[15].url, "https://api.example.test/v1/webhooks/9/deliveries?limit=40");
+  assert.equal(calls[16].method, "POST");
+  assert.equal(calls[16].url, "https://api.example.test/v1/webhooks/deliveries/91/replay");
+  assert.equal(calls[17].method, "GET");
+  assert.equal(calls[17].url, "https://api.example.test/v1/reports/summary?days=14&domain=acme.example");
+  assert.equal(calls[18].method, "GET");
+  assert.equal(calls[18].url, "https://api.example.test/v1/reports/charts?days=7&domain=acme.example&tag=campaign%3Apromo");
+  assert.equal(calls[19].method, "GET");
+  assert.equal(calls[19].url, "https://api.example.test/v1/credentials");
+  assert.equal(calls[20].method, "GET");
+  assert.equal(calls[20].url, "https://api.example.test/v1/inbound");
+  assert.equal(calls[21].method, "GET");
+  assert.equal(calls[21].url, "https://api.example.test/v1/team");
 });
 
 test("send_email forwards extended fields and save_template validates subject/body properly", async () => {
@@ -254,8 +276,8 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
   assert.equal(s3.result.isError, true);
   assert.match(s3.result.content[0].text, /Conflicting send_at and scheduled_at/);
 
-  // Untrusted content framing on ALL 15 untrusted-content tools (including list_domains,
-  // get_webhook, get_tracking_settings, verify_domain, get_domain, list_suppressions, list_scheduled, test_webhook)
+  // Untrusted content framing on ALL 20 untrusted-content tools (including v1.2 additions:
+  // list_webhook_deliveries, get_reports_summary, list_credentials, list_inbound_routes, list_team_members)
   for (const [toolName, args] of [
     ["get_message", { message_uid: "m_1" }],
     ["list_events", {}],
@@ -265,6 +287,7 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
     ["audit_domain", { domain: "mail.example.com" }],
     ["list_webhooks", {}],
     ["get_webhook", { webhook_id: 9 }],
+    ["list_webhook_deliveries", { webhook_id: 9 }],
     ["verify_domain", { domain: "mail.example.com" }],
     ["get_domain", { domain: "mail.example.com" }],
     ["list_domains", {}],
@@ -272,6 +295,10 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
     ["list_scheduled", {}],
     ["test_webhook", { webhook_id: 9 }],
     ["get_tracking_settings", {}],
+    ["get_reports_summary", {}],
+    ["list_credentials", {}],
+    ["list_inbound_routes", {}],
+    ["list_team_members", {}],
   ]) {
     const r = await handleJsonRpcMessage(
       { jsonrpc: "2.0", id: 20, method: "tools/call", params: { name: toolName, arguments: args } },
@@ -281,6 +308,19 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
     assert.match(r.result.content[0].text, /UNTRUSTED EXTERNAL DATA/);
     assert.match(r.result.content[0].text, /<untrusted_data>/);
     assert.match(r.result.content[0].text, /<\/untrusted_data>$/);
+  }
+
+  // get_reports_charts and replay_webhook_delivery return raw JSON without untrusted framing
+  for (const [toolName, args] of [
+    ["get_reports_charts", { days: 7 }],
+    ["replay_webhook_delivery", { delivery_id: 91 }],
+  ]) {
+    const r = await handleJsonRpcMessage(
+      { jsonrpc: "2.0", id: 25, method: "tools/call", params: { name: toolName, arguments: args } },
+      client,
+    );
+    assert.equal(r.result.isError, false);
+    assert.equal(r.result.content[0].text.includes("<untrusted_data>"), false);
   }
 
   // V-8 / AA-13: API error responses containing untrusted server/DNS text must ALSO be framed in <untrusted_data>
@@ -379,7 +419,7 @@ test("CLI starts stdio JSON-RPC server when invoked through a symlink (npx .bin)
     });
     const parsed = JSON.parse(out.trim());
     assert.equal(parsed.id, 9);
-    assert.equal(parsed.result.tools.length, 30);
+    assert.equal(parsed.result.tools.length, 37);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

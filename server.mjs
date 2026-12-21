@@ -11,7 +11,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_API_BASE_URL = "https://api.impulsemail.io";
-export const SERVER_VERSION = "1.1.1";
+export const SERVER_VERSION = "1.2.0";
 
 function safePathSegment(val, label = "id") {
   const clean = String(val || "").trim();
@@ -120,6 +120,7 @@ export const UNTRUSTED_CONTENT_TOOLS = new Set([
   "audit_domain",
   "list_webhooks",
   "get_webhook",
+  "list_webhook_deliveries",
   "verify_domain",
   "get_domain",
   "list_domains",
@@ -127,6 +128,10 @@ export const UNTRUSTED_CONTENT_TOOLS = new Set([
   "list_scheduled",
   "test_webhook",
   "get_tracking_settings",
+  "get_reports_summary",
+  "list_credentials",
+  "list_inbound_routes",
+  "list_team_members",
 ]);
 
 /**
@@ -299,6 +304,29 @@ export const MCP_TOOLS = [
       type: "object",
       required: ["webhook_id"],
       properties: { webhook_id: { type: "integer", minimum: 1 } },
+    },
+  },
+  {
+    name: "list_webhook_deliveries",
+    description: "List recent webhook delivery attempts (HTTP status, latency, response snippet, and replay metadata) for a webhook endpoint by numeric ID.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      required: ["webhook_id"],
+      properties: {
+        webhook_id: { type: "integer", minimum: 1 },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 25 },
+      },
+    },
+  },
+  {
+    name: "replay_webhook_delivery",
+    description: "Re-sign and replay a recorded webhook delivery attempt by numeric delivery_id.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    inputSchema: {
+      type: "object",
+      required: ["delivery_id"],
+      properties: { delivery_id: { type: "integer", minimum: 1 } },
     },
   },
 
@@ -545,6 +573,53 @@ export const MCP_TOOLS = [
       properties: { slug: { type: "string" } },
     },
   },
+
+  // ── Reports & Analytics ──────────────────────────────────────────────────
+  {
+    name: "get_reports_summary",
+    description: "Fetch deliverability summary metrics (accepted, delivered, bounced, complained, delivery rate, and top bounce/deferral reasons) optionally scoped by days and sending domain.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      properties: {
+        days: { type: "integer", minimum: 1, maximum: 90, default: 30 },
+        domain: { type: "string", description: "Optional sending domain filter" },
+      },
+    },
+  },
+  {
+    name: "get_reports_charts",
+    description: "Fetch daily/hourly deliverability time-series chart counts optionally filtered by days, sending domain, and tag (key or key:value).",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      properties: {
+        days: { type: "integer", minimum: 1, maximum: 90, default: 30 },
+        domain: { type: "string", description: "Optional sending domain filter" },
+        tag: { type: "string", description: "Optional tag filter (key or key:value)" },
+      },
+    },
+  },
+
+  // ── Credentials, Inbound & Team ──────────────────────────────────────────
+  {
+    name: "list_credentials",
+    description: "List active and revoked API/SMTP credentials with scopes, prefixes, IP allowlists, and last-used timestamps (never returns secrets).",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "list_inbound_routes",
+    description: "List configured inbound email-to-webhook routing rules across sending domains.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "list_team_members",
+    description: "List workspace team members, RBAC roles (admin, developer, billing, viewer), and invitation status.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: "object", properties: {} },
+  },
 ];
 
 function buildSendPayload(args, includeIdempotencyInBody) {
@@ -636,6 +711,12 @@ export async function dispatchToolCall(client, name, args = {}) {
       });
     case "delete_webhook":
       return client.request("DELETE", `/v1/webhooks/${safeIntId(args.webhook_id, "webhook_id")}`);
+    case "list_webhook_deliveries": {
+      const qs = new URLSearchParams({ limit: String(Math.max(1, Math.min(100, Number(args.limit) || 25))) });
+      return client.request("GET", `/v1/webhooks/${safeIntId(args.webhook_id, "webhook_id")}/deliveries?${qs.toString()}`);
+    }
+    case "replay_webhook_delivery":
+      return client.request("POST", `/v1/webhooks/deliveries/${safeIntId(args.delivery_id, "delivery_id")}/replay`, {});
 
     // Tracking Settings
     case "get_tracking_settings":
@@ -732,6 +813,31 @@ export async function dispatchToolCall(client, name, args = {}) {
     }
     case "delete_template":
       return client.request("DELETE", `/v1/templates/${safePathSegment(args.slug, "slug")}`);
+
+    // Reports & Analytics
+    case "get_reports_summary": {
+      const qs = new URLSearchParams();
+      if (args.days !== undefined) qs.set("days", String(Math.max(1, Math.min(90, Number(args.days) || 30))));
+      if (args.domain) qs.set("domain", decodeURIComponent(safeDomain(args.domain)));
+      const suffix = qs.toString() ? `?${qs.toString()}` : "";
+      return client.request("GET", `/v1/reports/summary${suffix}`);
+    }
+    case "get_reports_charts": {
+      const qs = new URLSearchParams();
+      if (args.days !== undefined) qs.set("days", String(Math.max(1, Math.min(90, Number(args.days) || 30))));
+      if (args.domain) qs.set("domain", decodeURIComponent(safeDomain(args.domain)));
+      if (args.tag) qs.set("tag", String(args.tag));
+      const suffix = qs.toString() ? `?${qs.toString()}` : "";
+      return client.request("GET", `/v1/reports/charts${suffix}`);
+    }
+
+    // Credentials, Inbound & Team
+    case "list_credentials":
+      return client.request("GET", "/v1/credentials");
+    case "list_inbound_routes":
+      return client.request("GET", "/v1/inbound");
+    case "list_team_members":
+      return client.request("GET", "/v1/team");
 
     default:
       throw new Error(`Unknown tool: ${name}`);
