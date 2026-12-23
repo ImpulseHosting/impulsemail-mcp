@@ -2,26 +2,32 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ImpulseHosting/impulsemail-mcp",
   "title": "ImpulseMail",
-  "description": "37-tool MCP server for ImpulseMail API/SMTP, DNS, DMARC, BIMI, webhooks, reports & @sink.test CI.",
+  "description": "55-tool ImpulseMail MCP (Hosted OAuth 2.1 HTTP + local stdio) for email, Domain Shield & templates.",
   "websiteUrl": "https://impulsemail.io",
   "repository": {
     "url": "https://github.com/ImpulseHosting/impulsemail-mcp",
     "source": "github",
     "id": "1487935524"
   },
-  "version": "1.2.0",
+  "version": "1.4.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.impulsemail.io/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@impulsemail/mcp",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "IMPULSEMAIL_API_KEY",
-          "description": "ImpulseMail organization API key (im_live_...)",
+          "description": "ImpulseMail API key (imk_...)",
           "isRequired": true,
           "format": "string",
           "isSecret": true

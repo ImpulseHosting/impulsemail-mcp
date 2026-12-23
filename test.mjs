@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MCP_TOOLS, McpApiClient, handleJsonRpcMessage } from "./server.mjs";
+import { MCP_TOOLS, McpApiClient, handleJsonRpcMessage, startStreamableHttpServer } from "./server.mjs";
 
 function makeMockClient(handler) {
   const calls = [];
@@ -25,11 +25,11 @@ function makeMockClient(handler) {
   return { client, calls };
 }
 
-test("initialize, ping, notifications silence, and tools/list expose all 37 ImpulseMail MCP tools", async () => {
+test("initialize, ping, notifications silence, and tools/list expose all 55 ImpulseMail MCP tools", async () => {
   const { client } = makeMockClient(() => ({ body: {} }));
   const init = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
   assert.equal(init.result.serverInfo.name, "impulsemail-mcp");
-  assert.equal(init.result.serverInfo.version, "1.2.0");
+  assert.equal(init.result.serverInfo.version, "1.4.0");
   assert.equal(init.result.protocolVersion, "2024-11-05");
 
   const ping = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 99, method: "ping" }, client);
@@ -44,8 +44,8 @@ test("initialize, ping, notifications silence, and tools/list expose all 37 Impu
   assert.equal(await handleJsonRpcMessage({ jsonrpc: "2.0", method: "notifications/unknown_event" }, client), null);
 
   const list = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
-  assert.equal(list.result.tools.length, 37);
-  assert.equal(MCP_TOOLS.length, 37);
+  assert.equal(list.result.tools.length, 55);
+  assert.equal(MCP_TOOLS.length, 55);
 });
 
 test("domain, webhook, template, suppression, and send tools map to exact /v1 routes", async () => {
@@ -83,6 +83,17 @@ test("domain, webhook, template, suppression, and send tools map to exact /v1 ro
     ["list_credentials", {}],
     ["list_inbound_routes", {}],
     ["list_team_members", {}],
+    ["validate_email", { email: "alice@acme.example" }],
+    ["validate_emails_batch", { emails: ["a@acme.example", "b@acme.example"] }],
+    ["run_placement_test", { from: "hi@acme.example", subject: "Hello", text: "Body", mode: "content_only" }],
+    ["list_placement_tests", { limit: 10 }],
+    ["get_placement_test", { test_id: "impt_abc123" }],
+    ["list_layouts", {}],
+    ["save_layout", { slug: "brand-card", html: "<div>{{{@content}}}</div>" }],
+    ["compile_template", { mjml: "<mjml><mj-body><mj-section><mj-column><mj-text>Hi</mj-text></mj-column></mj-section></mj-body></mjml>" }],
+    ["list_topics", {}],
+    ["save_topic", { slug: "product_updates", name: "Product Updates" }],
+    ["update_recipient_preferences", { email: "alice@acme.example", topics: { product_updates: "unsubscribed" } }],
   ];
 
   for (let i = 0; i < invocations.length; i++) {
@@ -419,7 +430,7 @@ test("CLI starts stdio JSON-RPC server when invoked through a symlink (npx .bin)
     });
     const parsed = JSON.parse(out.trim());
     assert.equal(parsed.id, 9);
-    assert.equal(parsed.result.tools.length, 37);
+    assert.equal(parsed.result.tools.length, 55);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -434,5 +445,30 @@ test("server.json satisfies Official MCP Registry constraints", async () => {
   const srv = JSON.parse(readFileSync(join(dir, "server.json"), "utf8"));
   assert.equal(srv.version, pkg.version);
   assert.equal(srv.packages[0].version, pkg.version);
+  assert.equal(srv.remotes[0].url, "https://mcp.impulsemail.io/mcp");
   assert.ok(srv.description.length > 0 && srv.description.length <= 100, `server.json description must be <= 100 chars (got ${srv.description.length})`);
+});
+
+test("Streamable HTTP transport serves /healthz and POST /mcp JSON-RPC 2.0", async () => {
+  const { client } = makeMockClient(async () => ({ domains: [{ domain: "acme.io" }] }));
+  const server = await startStreamableHttpServer({ port: 0, host: "127.0.0.1", defaultClient: client });
+  try {
+    const addr = server.address();
+    const base = `http://127.0.0.1:${addr.port}`;
+    const h = await fetch(`${base}/healthz`);
+    assert.equal(h.status, 200);
+    const hJson = await h.json();
+    assert.equal(hJson.tools, 55);
+
+    const res = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+    });
+    assert.equal(res.status, 200);
+    const rpc = await res.json();
+    assert.equal(rpc.result.tools.length, 55);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
 });
