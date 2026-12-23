@@ -2,9 +2,11 @@
 
 Official zero-dependency **Model Context Protocol (MCP)** server for [ImpulseMail](https://impulsemail.io) — exposing **55 live tools** across sending, batching, Domain Shield (DMARC, Hosted MTA-STS & TLS-RPT), AI Deliverability Advisor (Google Postmaster v2 & Microsoft SNDS), Pre-Send Email Validation, Hybrid Placement Testing, Master Layouts & MJML/Visual Compilation, Preference Center, Webhooks & Delivery Replay, Reports, Credentials, Inbound Routes, Team RBAC, Templates, and Suppressions.
 
-## Option 1: Hosted Remote OAuth 2.1 MCP (Zero Local Setup)
+## Option 1: Hosted Remote OAuth 2.1 MCP (Live in the Claude Connectors Directory!)
 
-Connect Claude Desktop, ChatGPT, Cursor, VS Code, or Antigravity directly to ImpulseMail's hosted Streamable HTTP server with **OAuth 2.1 PKCE** (no static API keys stored in config files):
+**ImpulseMail is officially live in the Anthropic Claude Connectors Directory** — search **ImpulseMail** right inside Claude Connectors (or open [claude.ai/directory/impulsemail](https://claude.ai/directory/impulsemail)) to connect with 1-click OAuth 2.1 (ImpulseID, Google, GitHub, Microsoft, or email link).
+
+Or point ChatGPT, Cursor, VS Code, or Antigravity directly at our hosted Streamable HTTP server with **OAuth 2.1 PKCE** (no static API keys stored in config files):
 
 ```
 https://mcp.impulsemail.io/mcp
