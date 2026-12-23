@@ -4,7 +4,7 @@ Official zero-dependency **Model Context Protocol (MCP)** server for [ImpulseMai
 
 ## Option 1: Hosted Remote OAuth 2.1 MCP (Live in the Claude Connectors Directory!)
 
-**ImpulseMail is officially live in the Anthropic Claude Connectors Directory** — search **ImpulseMail** right inside Claude Connectors (or open [ImpulseMail in the Claude Directory](https://claude.ai/directory/04e3c593-9e75-4616-8d81-05e52224792c)) to connect with 1-click OAuth 2.1 (ImpulseID, Google, GitHub, Microsoft, or email link).
+**ImpulseMail is officially live in the Anthropic Claude Connectors Directory** — search **ImpulseMail** right inside Claude Connectors (or open [claude.ai/directory/impulsemail](https://claude.ai/directory/impulsemail)) to connect with 1-click OAuth 2.1 (ImpulseID, Google, GitHub, Microsoft, or email link).
 
 Or point ChatGPT, Cursor, VS Code, or Antigravity directly at our hosted Streamable HTTP server with **OAuth 2.1 PKCE** (no static API keys stored in config files):
 
