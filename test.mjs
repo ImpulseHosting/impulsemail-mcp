@@ -30,7 +30,13 @@ test("initialize, ping, notifications silence, and tools/list expose all 55 Impu
   const init = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
   assert.equal(init.result.serverInfo.name, "impulsemail-mcp");
   assert.equal(init.result.serverInfo.version, "1.4.0");
-  assert.equal(init.result.protocolVersion, "2024-11-05");
+  assert.equal(init.result.protocolVersion, "2025-03-26");
+
+  const initModern = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 10, method: "initialize", params: { protocolVersion: "2025-06-18" } },
+    client,
+  );
+  assert.equal(initModern.result.protocolVersion, "2025-06-18");
 
   const ping = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 99, method: "ping" }, client);
   assert.deepEqual(ping, { jsonrpc: "2.0", id: 99, result: {} });
@@ -46,6 +52,9 @@ test("initialize, ping, notifications silence, and tools/list expose all 55 Impu
   const list = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
   assert.equal(list.result.tools.length, 55);
   assert.equal(MCP_TOOLS.length, 55);
+  for (const t of list.result.tools) {
+    assert.ok(typeof t.annotations?.title === "string" && t.annotations.title.length >= 3, `Missing annotations.title on ${t.name}`);
+  }
 });
 
 test("domain, webhook, template, suppression, and send tools map to exact /v1 routes", async () => {
@@ -447,6 +456,21 @@ test("server.json satisfies Official MCP Registry constraints", async () => {
   assert.equal(srv.packages[0].version, pkg.version);
   assert.equal(srv.remotes[0].url, "https://mcp.impulsemail.io/mcp");
   assert.ok(srv.description.length > 0 && srv.description.length <= 100, `server.json description must be <= 100 chars (got ${srv.description.length})`);
+});
+
+test("gemini-extension.json and GEMINI.md satisfy Gemini CLI extension manifest constraints", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const dir = dirname(fileURLToPath(import.meta.url));
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const ext = JSON.parse(readFileSync(join(dir, "gemini-extension.json"), "utf8"));
+  assert.equal(ext.name, "impulsemail");
+  assert.equal(ext.version, pkg.version);
+  assert.equal(ext.contextFileName, "GEMINI.md");
+  assert.ok(existsSync(join(dir, ext.contextFileName)), "GEMINI.md must exist alongside gemini-extension.json");
+  assert.equal(ext.mcpServers?.impulsemail?.httpUrl, "https://mcp.impulsemail.io/mcp");
+  assert.equal(ext.mcpServers?.impulsemail?.oauth?.enabled, true);
 });
 
 test("Streamable HTTP transport serves /healthz and POST /mcp JSON-RPC 2.0", async () => {

@@ -161,13 +161,13 @@ export const MCP_TOOLS = [
   {
     name: "list_domains",
     description: "List all configured sending domains with verification status, DKIM/Return-Path/DMARC alignment, List-Unsubscribe mode, and copy-ready DNS records.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Sending Domains", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_domain",
     description: "Get full details and copy-ready DNS records (Verification TXT, DKIM CNAME, Return-Path CNAME, DMARC TXT) for a specific sending domain.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Sending Domain Details", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -177,7 +177,7 @@ export const MCP_TOOLS = [
   {
     name: "add_domain",
     description: "Register a new sending domain and return the required Verification TXT, DKIM CNAME, Return-Path CNAME, and DMARC TXT records.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    annotations: { title: "Add Sending Domain", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -191,7 +191,7 @@ export const MCP_TOOLS = [
   {
     name: "update_domain",
     description: "Update a sending domain's RFC 8058 List-Unsubscribe header mode (off, mailto, oneclick) or mark a verified domain as default sender.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Update Sending Domain Settings", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -205,7 +205,7 @@ export const MCP_TOOLS = [
   {
     name: "verify_domain",
     description: "Trigger an immediate live authoritative DNS verification check for a sending domain (Verification TXT, DKIM, Return-Path, DMARC).",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { title: "Verify Sending Domain DNS", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -215,7 +215,7 @@ export const MCP_TOOLS = [
   {
     name: "audit_domain",
     description: "Run a live deliverability and DNS readiness audit (0-100 score, DKIM, Return-Path, SPF lookup count, DMARC, MX, DNSBL) for a sending domain.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { title: "Audit Domain Deliverability", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -225,7 +225,7 @@ export const MCP_TOOLS = [
   {
     name: "delete_domain",
     description: "Remove a sending domain from the workspace and clean up its DKIM configuration.",
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Delete Sending Domain", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -237,13 +237,13 @@ export const MCP_TOOLS = [
   {
     name: "list_webhooks",
     description: "List configured HTTPS webhook endpoints, subscribed event types, and delivery health (never returns signing secrets).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Webhooks", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_webhook",
     description: "Fetch a single configured HTTPS webhook endpoint's URL, subscribed events, and delivery health by numeric ID (never returns signing secrets).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Webhook Details", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["webhook_id"],
@@ -252,8 +252,8 @@ export const MCP_TOOLS = [
   },
   {
     name: "create_webhook",
-    description: "Create a signed HTTPS webhook endpoint (returns the one-time HMAC-SHA256 signing secret on creation).",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    description: "Create a signed HTTPS webhook endpoint (returns the one-time HMAC-SHA256 signing secret on creation). See https://docs.impulsemail.io/developers/webhooks for payload schema and HMAC verification.",
+    annotations: { title: "Create Webhook Endpoint", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["url", "events"],
@@ -271,8 +271,8 @@ export const MCP_TOOLS = [
   },
   {
     name: "update_webhook",
-    description: "Update a webhook endpoint's URL and/or subscribed events by ID.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    description: "Update a webhook endpoint's URL and/or subscribed events by ID. See https://docs.impulsemail.io/developers/webhooks for supported event types and payload details.",
+    annotations: { title: "Update Webhook Endpoint", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["webhook_id"],
@@ -286,7 +286,7 @@ export const MCP_TOOLS = [
   {
     name: "test_webhook",
     description: "Send a signed test webhook event to an active webhook endpoint and report the HTTP status code.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Send Test Webhook", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["webhook_id"],
@@ -299,7 +299,7 @@ export const MCP_TOOLS = [
   {
     name: "delete_webhook",
     description: "Delete a webhook endpoint by numeric ID.",
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Delete Webhook Endpoint", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["webhook_id"],
@@ -309,7 +309,7 @@ export const MCP_TOOLS = [
   {
     name: "list_webhook_deliveries",
     description: "List recent webhook delivery attempts (HTTP status, latency, response snippet, and replay metadata) for a webhook endpoint by numeric ID.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Webhook Deliveries", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["webhook_id"],
@@ -322,7 +322,7 @@ export const MCP_TOOLS = [
   {
     name: "replay_webhook_delivery",
     description: "Re-sign and replay a recorded webhook delivery attempt by numeric delivery_id.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Replay Webhook Delivery", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["delivery_id"],
@@ -334,13 +334,13 @@ export const MCP_TOOLS = [
   {
     name: "get_tracking_settings",
     description: "Get workspace open-tracking, click-tracking, and custom CNAME tracking domain settings along with live hostname/TLS status.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Tracking Settings", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "update_tracking_settings",
     description: "Update workspace open-tracking, click-tracking, and/or custom CNAME tracking domain settings via PATCH /v1/settings/tracking.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Update Tracking Settings", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -358,7 +358,7 @@ export const MCP_TOOLS = [
   {
     name: "send_email",
     description: "Send (or schedule +60s..+72h) a transactional or broadcast email via POST /v1/send. Supports inline html/text or stored template_id/template_slug + template_vars, custom headers, attachments, tracking/unsubscribe controls, tags, and safe zero-quota @sink.test testing.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Send Transactional Email", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["from", "to"],
@@ -414,7 +414,7 @@ export const MCP_TOOLS = [
   {
     name: "send_batch",
     description: "Send a batch of 1 to 50 emails in a single API request via POST /v1/send/batch, supporting optional batch-level and per-message idempotency keys.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Send Batch Emails", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["messages"],
@@ -433,7 +433,7 @@ export const MCP_TOOLS = [
   {
     name: "get_message",
     description: "Inspect a message's delivery status, full SMTP event timeline, tags, and retained preview by message_uid.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Message Status", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["message_uid"],
@@ -443,7 +443,7 @@ export const MCP_TOOLS = [
   {
     name: "resend_email",
     description: "Resend a previously sent retained email as a fresh message by message_uid.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Resend Email Message", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: {
       type: "object",
       required: ["message_uid"],
@@ -453,13 +453,13 @@ export const MCP_TOOLS = [
   {
     name: "list_scheduled",
     description: "List pending scheduled messages waiting in the dispatch queue.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Scheduled Emails", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "cancel_scheduled",
     description: "Cancel a pending scheduled message before dispatch by message_uid.",
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Cancel Scheduled Email", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["message_uid"],
@@ -471,7 +471,7 @@ export const MCP_TOOLS = [
   {
     name: "list_events",
     description: "Query recent delivery events (accepted, delivered, bounced, deferred, complained, suppressed, opened, clicked) with optional type filter and cursor pagination.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Delivery Events", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -484,7 +484,7 @@ export const MCP_TOOLS = [
   {
     name: "list_suppressions",
     description: "List or search suppressed recipient email addresses (hard bounces, complaints, unsubscribes, manual suppressions).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Suppressions", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -497,7 +497,7 @@ export const MCP_TOOLS = [
   {
     name: "add_suppression",
     description: "Manually add a recipient email address to the suppression list so future sends are blocked cleanly.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Add Suppression Entry", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["email"],
@@ -510,7 +510,7 @@ export const MCP_TOOLS = [
   {
     name: "remove_suppression",
     description: "Release a suppressed email address from the suppression list.",
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Remove Suppression Entry", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["email"],
@@ -520,7 +520,7 @@ export const MCP_TOOLS = [
   {
     name: "get_dmarc_reports",
     description: "Query parsed DMARC aggregate alignment reports (pass rates, DKIM/SPF alignment, reporting mailbox providers).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get DMARC Aggregate Reports", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -532,7 +532,7 @@ export const MCP_TOOLS = [
   {
     name: "get_shield_summary",
     description: "Get Domain Shield summary: grouped sending sources (Google Workspace, Microsoft 365, Stripe, spoofing IPs), DMARC enforcement readiness score, parked-domain lockdown records, TLS-RPT summary, and active anomalies.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Domain Shield Summary", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -543,7 +543,7 @@ export const MCP_TOOLS = [
   {
     name: "get_deliverability_advisor",
     description: "Run the AI Deliverability Advisor to get a 0-100 deliverability health score, grade (A+..F), executive diagnosis, and prioritized remediation steps synthesizing Google Postmaster Tools, Microsoft SNDS, DNSBL, DMARC, MTA-STS, and 30-day bounce/complaint telemetry.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Deliverability Advisor", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -555,7 +555,7 @@ export const MCP_TOOLS = [
   {
     name: "validate_email",
     description: "Validate a single recipient email address before sending (RFC 5322 syntax, live MX lookup, provider detection, typo suggestion, disposable/role flags, and tenant suppression list check).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Validate Email Address", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["email"],
@@ -569,7 +569,7 @@ export const MCP_TOOLS = [
   {
     name: "validate_emails_batch",
     description: "Validate up to 100 email addresses in a single call with per-domain MX deduplication, returning deliverable/risky/undeliverable summary counts and per-address guidance.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Validate Email Addresses Batch", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["emails"],
@@ -583,7 +583,7 @@ export const MCP_TOOLS = [
   {
     name: "run_placement_test",
     description: "Run a pre-send content/spam placement audit (spam score 0-10, readiness score 0-100, Gmail 102 KB clipping check, link safety, unsubscribe compliance) and optionally dispatch to live ISP seed mailboxes.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    annotations: { title: "Run Email Placement & Spam Test", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -599,7 +599,7 @@ export const MCP_TOOLS = [
   {
     name: "list_placement_tests",
     description: "List recent pre-send content/spam and seed-list placement tests for this workspace along with live ISP seed pool availability.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Placement Tests", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -610,7 +610,7 @@ export const MCP_TOOLS = [
   {
     name: "get_placement_test",
     description: "Retrieve detailed content/spam scoring checks and live ISP seed Inbox vs. Spam results for a specific placement test ID.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Placement Test Report", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["test_id"],
@@ -623,13 +623,13 @@ export const MCP_TOOLS = [
   {
     name: "list_layouts",
     description: "List reusable Master Layouts ({{{@content}}} branded shells) configured in the workspace.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Master Layouts", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "save_layout",
     description: "Create or update a Master Layout containing a {{{@content}}} slot.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Create or Update Master Layout", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["slug", "html"],
@@ -646,7 +646,7 @@ export const MCP_TOOLS = [
   {
     name: "compile_template",
     description: "Compile Visual Block Builder JSON, MJML source, or HTML into bulletproof email HTML & plain text, optionally wrapped in a Master Layout.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Compile Email Template", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -661,13 +661,13 @@ export const MCP_TOOLS = [
   {
     name: "list_topics",
     description: "List Topic-Based Unsubscribe Preference Center topics and opt-in/out counts.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Preference Topics", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "save_topic",
     description: "Create or update a subscription topic for the hosted Preference Center.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Create or Update Preference Topic", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["slug", "name"],
@@ -682,7 +682,7 @@ export const MCP_TOOLS = [
   {
     name: "update_recipient_preferences",
     description: "Update a recipient's per-topic subscription preferences (subscribed/unsubscribed) via PUT /v1/preferences/{email}.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Update Recipient Preferences", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["email", "topics"],
@@ -695,7 +695,7 @@ export const MCP_TOOLS = [
   {
     name: "get_postmaster_stats",
     description: "Fetch daily Google Postmaster Tools reputation metrics (domain reputation, Gmail spam rate vs 0.30% ceiling, DKIM/SPF/DMARC/TLS pass ratios, and Gmail delivery errors).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Google Postmaster Stats", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -707,7 +707,7 @@ export const MCP_TOOLS = [
   {
     name: "get_snds_status",
     description: "Fetch daily Microsoft SNDS IP reputation snapshots (GREEN/YELLOW/RED Outlook filter status, complaint rates, spam trap hits, and active Outlook block notices).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Microsoft SNDS Status", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -718,7 +718,7 @@ export const MCP_TOOLS = [
   {
     name: "get_mtasts_policy",
     description: "Fetch a domain's Hosted MTA-STS (RFC 8461) policy, /.well-known/mta-sts.txt body, and copyable MTA-STS/TLS-RPT DNS records.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Hosted MTA-STS Policy", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain"],
@@ -728,7 +728,7 @@ export const MCP_TOOLS = [
   {
     name: "set_mtasts_policy",
     description: "Create or update a domain's Hosted MTA-STS policy (mode: testing|enforce|none, mx_patterns, max_age, hosted_enabled, tlsrpt_enabled) and rotate its RFC 8461 policy_id.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Save Hosted MTA-STS Policy", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["domain", "mode"],
@@ -745,7 +745,7 @@ export const MCP_TOOLS = [
   {
     name: "list_tlsrpt_reports",
     description: "Query parsed RFC 8460 SMTP TLS-RPT delivery reports (successful vs failed TLS sessions and failure diagnostics).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List SMTP TLS-RPT Reports", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -759,13 +759,13 @@ export const MCP_TOOLS = [
   {
     name: "list_templates",
     description: "List all saved Template Studio email templates.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Email Templates", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_template",
     description: "Fetch a saved email template (subject, html, text) by slug.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Email Template", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -775,7 +775,7 @@ export const MCP_TOOLS = [
   {
     name: "save_template",
     description: "Create or update a reusable email template with {{variable}} placeholders (max 256 KB; at least one of html or text is required).",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Create or Update Email Template", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -791,7 +791,7 @@ export const MCP_TOOLS = [
   {
     name: "delete_template",
     description: "Delete a saved email template by slug.",
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Delete Email Template", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -803,7 +803,7 @@ export const MCP_TOOLS = [
   {
     name: "get_reports_summary",
     description: "Fetch deliverability summary metrics (accepted, delivered, bounced, complained, delivery rate, and top bounce/deferral reasons) optionally scoped by days and sending domain.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Analytics Summary", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -815,7 +815,7 @@ export const MCP_TOOLS = [
   {
     name: "get_reports_charts",
     description: "Fetch daily/hourly deliverability time-series chart counts optionally filtered by days, sending domain, and tag (key or key:value).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "Get Analytics Time Series", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -830,19 +830,19 @@ export const MCP_TOOLS = [
   {
     name: "list_credentials",
     description: "List active and revoked API/SMTP credentials with scopes, prefixes, IP allowlists, and last-used timestamps (never returns secrets).",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List API & SMTP Credentials", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "list_inbound_routes",
     description: "List configured inbound email-to-webhook routing rules across sending domains.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Inbound Routes", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "list_team_members",
     description: "List workspace team members, RBAC roles (admin, developer, billing, viewer), and invitation status.",
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: "List Team Members", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
 ];
@@ -1195,11 +1195,14 @@ export async function handleJsonRpcMessage(msg, client) {
       return { jsonrpc: "2.0", id, result: {} };
     }
     if (method === "initialize") {
+      const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion.trim() : "";
+      const supported = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
+      const protocolVersion = supported.has(requested) ? requested : "2025-03-26";
       return {
         jsonrpc: "2.0",
         id,
         result: {
-          protocolVersion: "2024-11-05",
+          protocolVersion,
           capabilities: { tools: {} },
           serverInfo: { name: "impulsemail-mcp", version: SERVER_VERSION },
         },
@@ -1207,6 +1210,12 @@ export async function handleJsonRpcMessage(msg, client) {
     }
     if (method === "tools/list") {
       return { jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } };
+    }
+    if (method === "resources/list") {
+      return { jsonrpc: "2.0", id, result: { resources: [] } };
+    }
+    if (method === "prompts/list") {
+      return { jsonrpc: "2.0", id, result: { prompts: [] } };
     }
     if (method === "tools/call") {
       const toolName = params?.name;

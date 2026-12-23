@@ -14,6 +14,14 @@ https://mcp.impulsemail.io/mcp
 - Dynamic Client Registration (RFC 7591): `https://mcp.impulsemail.io/oauth/register`
 - Also accepts `Authorization: Bearer imk_...` for headless CI/automation clients.
 
+### 1-Command Gemini CLI Extension
+
+```bash
+gemini extensions install https://github.com/ImpulseHosting/impulsemail-mcp
+```
+
+Then inside Gemini CLI run `/mcp auth impulsemail` to sign in with ImpulseID, Google, GitHub, Microsoft, or email link and connect all 55 tools + `GEMINI.md` context automatically.
+
 ## Option 2: Local `stdio` (Claude Code, Cursor, Codex, Windsurf)
 
 ```json

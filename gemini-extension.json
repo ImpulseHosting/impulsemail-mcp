@@ -1,0 +1,14 @@
+{
+  "name": "impulsemail",
+  "version": "1.4.0",
+  "description": "Official ImpulseMail MCP extension for Gemini CLI (55 tools) — transactional email, Domain Shield (DMARC, Hosted MTA-STS, TLS-RPT), Deliverability Advisor, pre-send validation, placement tests, templates & webhooks with OAuth 2.1.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "impulsemail": {
+      "httpUrl": "https://mcp.impulsemail.io/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}
