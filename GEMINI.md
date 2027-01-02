@@ -1,6 +1,6 @@
 # ImpulseMail Gemini CLI Extension
 
-You have access to the official **ImpulseMail Hosted MCP Server** (`https://mcp.impulsemail.io/mcp`) with **55 live tools** authenticated via OAuth 2.1 PKCE.
+You have access to the official **ImpulseMail Hosted MCP Server** (`https://mcp.impulsemail.io/mcp`) with **56 live tools** authenticated via OAuth 2.1 PKCE.
 
 ## First-Time Sign-In
 If any ImpulseMail tool call returns unauthorized, tell the user to run:

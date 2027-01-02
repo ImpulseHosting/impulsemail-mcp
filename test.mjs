@@ -25,11 +25,11 @@ function makeMockClient(handler) {
   return { client, calls };
 }
 
-test("initialize, ping, notifications silence, and tools/list expose all 55 ImpulseMail MCP tools", async () => {
+test("initialize, ping, notifications silence, and tools/list expose all 56 ImpulseMail MCP tools", async () => {
   const { client } = makeMockClient(() => ({ body: {} }));
   const init = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
   assert.equal(init.result.serverInfo.name, "impulsemail-mcp");
-  assert.equal(init.result.serverInfo.version, "1.4.0");
+  assert.equal(init.result.serverInfo.version, "1.5.0");
   assert.equal(init.result.protocolVersion, "2025-03-26");
 
   const initModern = await handleJsonRpcMessage(
@@ -50,8 +50,8 @@ test("initialize, ping, notifications silence, and tools/list expose all 55 Impu
   assert.equal(await handleJsonRpcMessage({ jsonrpc: "2.0", method: "notifications/unknown_event" }, client), null);
 
   const list = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
-  assert.equal(list.result.tools.length, 55);
-  assert.equal(MCP_TOOLS.length, 55);
+  assert.equal(list.result.tools.length, 56);
+  assert.equal(MCP_TOOLS.length, 56);
   for (const t of list.result.tools) {
     assert.ok(typeof t.annotations?.title === "string" && t.annotations.title.length >= 3, `Missing annotations.title on ${t.name}`);
   }
@@ -330,8 +330,9 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
     assert.match(r.result.content[0].text, /<\/untrusted_data>$/);
   }
 
-  // get_reports_charts and replay_webhook_delivery return raw JSON without untrusted framing
+  // get_workspace_status, get_reports_charts, and replay_webhook_delivery are also framed in <untrusted_data>
   for (const [toolName, args] of [
+    ["get_workspace_status", {}],
     ["get_reports_charts", { days: 7 }],
     ["replay_webhook_delivery", { delivery_id: 91 }],
   ]) {
@@ -340,7 +341,7 @@ test("exposes tool annotations, supports send_at/scheduled_at, frames untrusted 
       client,
     );
     assert.equal(r.result.isError, false);
-    assert.equal(r.result.content[0].text.includes("<untrusted_data>"), false);
+    assert.match(r.result.content[0].text, /<untrusted_data>/);
   }
 
   // V-8 / AA-13: API error responses containing untrusted server/DNS text must ALSO be framed in <untrusted_data>
@@ -439,7 +440,7 @@ test("CLI starts stdio JSON-RPC server when invoked through a symlink (npx .bin)
     });
     const parsed = JSON.parse(out.trim());
     assert.equal(parsed.id, 9);
-    assert.equal(parsed.result.tools.length, 55);
+    assert.equal(parsed.result.tools.length, 56);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -482,7 +483,7 @@ test("Streamable HTTP transport serves /healthz and POST /mcp JSON-RPC 2.0", asy
     const h = await fetch(`${base}/healthz`);
     assert.equal(h.status, 200);
     const hJson = await h.json();
-    assert.equal(hJson.tools, 55);
+    assert.equal(hJson.tools, 56);
 
     const res = await fetch(`${base}/mcp`, {
       method: "POST",
@@ -491,7 +492,7 @@ test("Streamable HTTP transport serves /healthz and POST /mcp JSON-RPC 2.0", asy
     });
     assert.equal(res.status, 200);
     const rpc = await res.json();
-    assert.equal(rpc.result.tools.length, 55);
+    assert.equal(rpc.result.tools.length, 56);
   } finally {
     await new Promise((r) => server.close(r));
   }
